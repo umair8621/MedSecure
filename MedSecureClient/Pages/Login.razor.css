@@ -1,0 +1,148 @@
+﻿.login-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+}
+
+.main-container {
+    width: 100%;
+    text-align: center;
+    max-width: 450px;
+}
+
+.shield-icon {
+    background: white;
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    color: #0b5ed7;
+    font-size: 24px;
+}
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #6c757d;
+    margin-bottom: 30px;
+    font-size: 15px;
+}
+
+.login-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.card-body {
+    padding: 40px;
+    text-align: left;
+}
+
+    .card-body h3 {
+        font-size: 18px;
+        font-weight: 600;
+        text-align: center;
+        margin-bottom: 8px;
+    }
+
+.instruction {
+    color: #6c757d;
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+    .form-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+.input-container {
+    position: relative;
+}
+
+    .input-container i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #adb5bd;
+    }
+
+    .input-container input {
+        width: 100%;
+        padding: 12px 12px 12px 40px;
+        border: 1px solid #e9ecef;
+        border-radius: 6px;
+        background: #f8f9fa;
+        transition: all 0.3s;
+    }
+
+        .input-container input:focus {
+            border-color: #0b5ed7;
+            background: white;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.1);
+        }
+
+.btn-secure {
+    width: 100%;
+    background: #0b5ed7;
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    margin-top: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+    .btn-secure:hover {
+        background: #084298;
+    }
+
+.card-footer {
+    background: #fcfcfc;
+    padding: 20px 40px;
+    border-top: 1px solid #f1f3f5;
+    text-align: center;
+}
+
+.ssl-info {
+    font-size: 13px;
+    color: #6c757d;
+    margin-bottom: 8px;
+}
+
+.legal-text {
+    font-size: 12px;
+    color: #adb5bd;
+    line-height: 1.4;
+}
+
+.error-msg {
+    color: #dc3545;
+    font-size: 13px;
+    margin-top: 10px;
+    text-align: center;
+}

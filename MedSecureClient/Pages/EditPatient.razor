@@ -1,0 +1,87 @@
+﻿@page "/patients/edit/{Id:int}"
+@using Microsoft.AspNetCore.Authorization
+@layout Layout.MainLayout
+@attribute [Authorize(Roles = "Admin,Doctor")]
+
+@using Domain.DTOs.Patient
+@using Domain.Interfaces
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Threading.Tasks
+
+@inject IPatientService PatientService
+@inject NavigationManager Nav
+
+@if (patient == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="edit-container">
+        <h2>Edit Patient</h2>
+
+        <EditForm Model="patient" OnValidSubmit="UpdatePatient">
+
+            <InputText @bind-Value="patient.FullName" class="form-control" />
+            <InputDate @bind-Value="patient.DateOfBirth" class="form-control" />
+
+            <InputSelect @bind-Value="patient.Gender" class="form-control">
+                <option>Male</option>
+                <option>Female</option>
+            </InputSelect>
+
+            <InputText @bind-Value="patient.Phone" class="form-control" />
+            <InputText @bind-Value="patient.Address" class="form-control" />
+
+            <InputTextArea @bind-Value="patient.MedicalHistory"
+                           class="form-control"
+                           rows="4" />
+
+            <button class="btn btn-primary mt-3">
+                Save Changes
+            </button>
+
+            <button type="button"
+                    class="btn btn-secondary mt-3 ms-2"
+                    @onclick="Back">
+                Cancel
+            </button>
+
+        </EditForm>
+    </div>
+}
+
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private PatientUpdateDto? patient;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var data = await  PatientService.GetByIdAsync(Id);
+
+        patient = new PatientUpdateDto
+        {
+            Id = data.Id,
+            FullName = data.FullName,
+            DateOfBirth = data.DateOfBirth,
+            Gender = data.Gender,
+            Phone = data.Phone,
+            Address = data.Address,
+            MedicalHistory = data.MedicalHistory,
+            Status = data.Status
+        };
+    }
+
+    private void UpdatePatient()
+    {
+        PatientService.Update(patient!);
+        Nav.NavigateTo($"/patients/details/{Id}");
+    }
+
+    private void Back()
+    {
+        Nav.NavigateTo($"/patients/details/{Id}");
+    }
+}

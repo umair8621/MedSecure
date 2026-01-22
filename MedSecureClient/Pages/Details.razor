@@ -1,0 +1,174 @@
+﻿@page "/patients/details/{Id:int}"
+@layout Layout.MainLayout
+
+@using Domain.DTOs.Patient
+@using Domain.Interfaces
+@using Microsoft.AspNetCore.Components.Authorization
+
+@inject IPatientService PatientService
+@inject NavigationManager Nav
+@inject AuthenticationStateProvider AuthStateProvider
+
+@if (patient == null)
+{
+    <p>Loading patient details...</p>
+}
+else
+{
+    <div class="details-page">
+
+        <div class="back-nav">
+            <a @onclick="BackToList">
+                <i class="fa-solid fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+
+        <div class="patient-header">
+            <div class="header-left">
+                <div class="avatar-circle">
+                    @patient.FullName.Substring(0, 1)
+                </div>
+
+                <div class="title-group">
+                    <div class="name-row">
+                        <h1>@patient.FullName</h1>
+                        <span class="id-badge">ID: #@patient.Id</span>
+                        <span class="status-badge">@patient.Status</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="security-indicator">
+                    <label>RECORD SECURITY</label>
+                    <div class="secure-tag">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        End-to-End Encrypted
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="details-grid">
+
+            <div class="info-card">
+                <h3>Demographics</h3>
+
+                <div class="info-list">
+
+                    <div class="info-item">
+                        <i class="fa-solid fa-user"></i>
+                        <div class="item-content">
+                            <label>GENDER</label>
+                            <span>@patient.Gender</span>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <i class="fa-solid fa-calendar"></i>
+                        <div class="item-content">
+                            <label>DATE OF BIRTH</label>
+                            <span>@patient.DateOfBirth.ToString("yyyy-MM-dd")</span>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <i class="fa-solid fa-phone"></i>
+                        <div class="item-content">
+                            <label>PHONE</label>
+                            <span>@patient.Phone</span>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <div class="item-content">
+                            <label>ADDRESS</label>
+                            <span>@patient.Address</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="medical-card">
+                <div class="card-header">
+                    <h3>
+                        Medical History
+                        <i class="fa-solid fa-shield-virus"></i>
+                    </h3>
+
+                    <AuthorizeView Roles="Admin,Doctor">
+                        <NavLink class="btn-edit"
+                                 href="@($"/patients/edit/{Id}")">
+                            <i class="fa-solid fa-pen"></i>
+                            Edit Patient
+                        </NavLink>
+                    </AuthorizeView>
+
+                    <AuthorizeView Roles="Admin,Doctor">
+                        @if (canEditMedical)
+                        {
+                            <button class="btn-save">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                Save Changes
+                            </button>
+                        }
+                    </AuthorizeView>
+                </div>
+
+                <p class="subtitle">
+                    Confidential medical notes and history. Updates are audited.
+                </p>
+
+                <div class="textarea-wrapper">
+                    <textarea @bind="patient.MedicalHistory"
+                              disabled="@(!canEditMedical)">
+                    </textarea>
+
+                    <div class="encrypted-label">
+                        Encrypted Field <i class="fa-solid fa-lock"></i>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+
+@code {
+
+    [Parameter]
+    public int Id { get; set; }
+
+    private PatientDto? patient;
+
+    protected override async Task OnInitializedAsync()
+    {
+        patient = await PatientService.GetByIdAsync(Id);
+
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.IsInRole("Admin"))
+        {
+            // canEditAll = true;
+            canEditMedical = true;
+        }
+        else if (user.IsInRole("Doctor"))
+        {
+            canEditMedical = true;
+        }
+    }
+
+    private void BackToList()
+    {
+        Nav.NavigateTo("/patients");
+    }
+
+    private bool canEditMedical = false;
+    // private bool canEditAll = false;
+
+    
+
+}

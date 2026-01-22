@@ -1,0 +1,6 @@
+@MedSecureApi_HostAddress = http://localhost:5125
+
+GET {{MedSecureApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

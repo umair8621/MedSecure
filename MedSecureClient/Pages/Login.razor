@@ -1,0 +1,113 @@
+﻿@page "/"
+@layout AuthLayout
+@inject HttpClient Http
+@inject NavigationManager Nav
+@inject TokenService TokenService
+@inject CustomAuthStateProvider AuthProvider
+
+@using Domain.DTOs.Auth
+@using MedSecure.BlazorUI.Services
+@using MedSecureClient.Security
+@using Microsoft.AspNetCore.Components.Authorization
+
+<EditForm Model="loginModel" OnValidSubmit="HandleLogin">
+    <div class="login-page">
+        <div class="main-container">
+
+            <div class="logo-section">
+                <div class="shield-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h1>MedSecure Portal</h1>
+                <span>helooko</span>
+                <p class="subtitle">HIPAA Compliant Access</p>
+            </div>
+
+            <div class="login-card">
+                <div class="card-body">
+
+                    <h3>Authorized Personnel Only</h3>
+                    <p class="instruction">
+                        Please enter your credentials to access the system
+                    </p>
+
+                    <div class="form-group">
+                        <label>Username</label>
+                        <div class="input-container">
+                            <i class="fa-regular fa-user"></i>
+                            <input type="text"
+                                   placeholder="Enter your username"
+                                   @bind="loginModel.Username" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="input-container">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password"
+                                   placeholder="••••••••"
+                                   @bind="loginModel.Password" />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-secure">
+                        Secure Login
+                    </button>
+
+                    @if (!string.IsNullOrEmpty(error))
+                    {
+                        <div class="error-msg">@error</div>
+                    }
+
+                </div>
+
+                <div class="card-footer">
+                    <p class="ssl-info">
+                        <i class="fa-solid fa-lock"></i>
+                        256-bit SSL Encrypted Connection
+                    </p>
+                    <p class="legal-text">
+                        Unauthorized access to this system is prohibited and monitored.
+                        All actions are logged.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    private LoginRequestDto loginModel = new();
+    private string? error;
+
+    private async Task HandleLogin()
+    {
+        error = null;
+
+        var response = await Http.PostAsJsonAsync(
+            "api/auth/login",
+            loginModel
+        );
+
+        if (!response.IsSuccessStatusCode)
+        {
+            error = "Invalid credentials";
+            return;
+        }
+
+        var result =
+            await response.Content.ReadFromJsonAsync<LoginResponseDto>();
+
+        //  Save token
+        await TokenService.SetTokenAsync(result!.Token);
+
+        //  Notify auth state
+        ((CustomAuthStateProvider)AuthProvider)
+            .NotifyUserAuthentication(result.Token);
+
+        
+        Nav.NavigateTo("/dashboard",true);
+    }
+}

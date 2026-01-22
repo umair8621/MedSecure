@@ -1,0 +1,135 @@
+﻿.sidebar-wrapper {
+    background-color: #0d1425; /* Dark Navy Blue */
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: white;
+    padding: 20px 15px;
+}
+
+
+.logo-container {
+    padding-bottom: 25px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 20px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.pulse-icon {
+    color: #3b82f6;
+}
+
+.connection-status {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+
+.nav-links {
+    flex-grow: 1;
+}
+
+.nav-item {
+    margin-bottom: 8px;
+}
+/* Sidebar ke andar jo bhi anchor tags (NavLink) hain un par apply ho */
+.nav-links ::deep a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 15px;
+    color: #94a3b8;
+    text-decoration: none;
+    border-radius: 10px;
+    transition: all 0.2s;
+}
+
+    .nav-links ::deep a i {
+        font-size: 18px;
+        width: 20px;
+    }
+
+    .nav-links ::deep a:hover {
+        background: rgba(255,255,255,0.05);
+        color: white;
+    }
+
+    /* Jab page active ho, toh NavLink 'active' class add karta hai */
+    .nav-links ::deep a.active {
+        background: #1e3a8a !important;
+        color: #60a5fa !important;
+        font-weight: 600;
+    }
+
+
+.sidebar-footer {
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    background: #3b82f6;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+}
+
+    .user-info .name {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .user-info .role {
+        font-size: 12px;
+        color: #64748b;
+    }
+
+.btn-signout {
+    background: #0d1425;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+    .btn-signout:hover {
+        background: rgba(255,255,255,0.1);
+    }

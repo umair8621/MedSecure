@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Domain/Domain.csproj" />
+  <Project Path="MedSecureApi/MedSecureApi.csproj" />
+  <Project Path="MedSecureClient/MedSecureClient.csproj" />
+</Solution>

@@ -1,0 +1,143 @@
+﻿@page "/AddPatient"
+@layout Layout.MainLayout
+
+@using Microsoft.AspNetCore.Components.Forms
+@using Domain.DTOs.Patient
+@using Domain.Interfaces
+
+@inject IPatientService PatientService
+@inject NavigationManager Nav
+
+<div class="modal-backdrop fade show"></div>
+
+<div class="modal d-block" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+
+            <div class="modal-header border-0 pb-0 px-4 pt-4">
+                <div>
+                    <h4 class="modal-title fw-bold">Add New Patient</h4>
+                    <p class="text-muted small mb-0">
+                        Enter patient details below. All fields are securely stored.
+                    </p>
+                </div>
+
+                <button type="button" class="btn-close" @onclick="Close"></button>
+            </div>
+
+            <EditForm Model="patient" OnValidSubmit="CreatePatient">
+                <div class="modal-body p-4">
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Full Name</label>
+                        <InputText class="form-control custom-input"
+                                   @bind-Value="patient.FullName"
+                                   placeholder="John Doe" />
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Date of Birth</label>
+                            <InputDate class="form-control custom-input"
+                                       @bind-Value="patient.DateOfBirth" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Gender</label>
+                            <InputSelect class="form-select custom-input"
+                                         @bind-Value="patient.Gender">
+                                <option value="">Select gender</option>
+                                <option>Male</option>
+                                <option>Female</option>
+                            </InputSelect>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Phone</label>
+                            <InputText class="form-control custom-input"
+                                       @bind-Value="patient.Phone"
+                                       placeholder="+1 (555) 000-0000" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Status</label>
+                            <InputSelect class="form-select custom-input"
+                                         @bind-Value="patient.Status">
+                                <option>Active</option>
+                                <option>Inactive</option>
+                            </InputSelect>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Address</label>
+                        <InputText class="form-control custom-input"
+                                   @bind-Value="patient.Address" />
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold">Medical History</label>
+                        <InputTextArea class="form-control custom-input"
+                                       @bind-Value="patient.MedicalHistory"
+                                       rows="4" />
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-0 p-4 pt-0 justify-content-end">
+                    <button type="button"
+                            class="btn btn-outline-secondary me-2"
+                            @onclick="Close"
+                            disabled="@isSaving">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled="@isSaving">
+
+                        @if (isSaving)
+                        {
+                            <i class="fa fa-spinner fa-spin"></i>
+                            <span> Saving...</span>
+                        }
+                        else
+                        {
+                            <span>Create Patient Record</span>
+                        }
+                    </button>
+                </div>
+            </EditForm>
+
+        </div>
+    </div>
+</div>
+
+@code {
+
+    private bool isSaving = false;
+
+    private PatientCreateDto patient = new()
+    {
+        Status = "Active"
+    };
+
+    private async Task CreatePatient()
+    {
+        isSaving = true;
+
+         await PatientService.Create(patient);
+
+        isSaving = false;
+        Nav.NavigateTo("/patients", true);
+    }
+
+    private void Close()
+    {
+        Nav.NavigateTo("/patients");
+    }
+}
+
+

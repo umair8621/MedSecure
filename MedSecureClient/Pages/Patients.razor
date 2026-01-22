@@ -1,0 +1,172 @@
+﻿@page "/patients"
+@layout Layout.MainLayout
+
+@using Domain.Interfaces
+@using Microsoft.AspNetCore.Components.Authorization
+@using Domain.DTOs.Patient
+@using System.Threading.Tasks
+@inject AuthenticationStateProvider AuthStateProvider
+@inject IPatientService PatientService
+@inject NavigationManager Nav
+
+<div class="patients-page-container">
+
+    <div class="header-row">
+        <div class="title-section">
+            <h1>Patients</h1>
+            <p>Manage patient records and medical histories.</p>
+        </div>
+
+        <AuthorizeView Roles="Admin,Doctor">
+            <NavLink href="AddPatient" class="btn-add-patient">
+                <i class="fa-solid fa-plus"></i>
+                Add Patient
+            </NavLink>
+        </AuthorizeView>
+    </div>
+
+    <div class="search-bar-row">
+        <div class="search-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text"
+                   placeholder="Search by name or ID..."
+                   @oninput="SearchPatients" />
+        </div>
+
+        <span class="record-count">
+            @filteredPatients.Count records found
+        </span>
+    </div>
+
+    <div class="data-card">
+
+        @if (isLoading)
+        {
+            <div class="loading-wrapper">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Loading records...
+            </div>
+        }
+        else if (!filteredPatients.Any())
+        {
+            <div class="empty-state">
+                <i class="fa-solid fa-users"></i>
+                <h3>No patients found</h3>
+                <p>Patients will appear here once added.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Gender</th>
+                            <th>Status</th>
+                            <th>Security</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var patient in filteredPatients)
+                        {
+                            <tr>
+                                <td>#@patient.Id</td>
+                                <td class="patient-name">@patient.FullName</td>
+                                <td>@patient.Gender</td>
+                                <td>
+                                    <span class="badge badge-active">
+                                        Active
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-security">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                        Encrypted
+                                    </span>
+                                </td>
+                                <td class="text-right">
+                                    <div class="action-buttons">
+
+                                        <NavLink class="btn-details"
+                                                 href="@($"/patients/details/{patient.Id}")">
+                                            <i class="fa-regular fa-file-lines"></i>
+                                            Details
+                                        </NavLink>
+
+
+                                        <AuthorizeView Roles="Admin">
+                                            <button class="btn-delete"
+                                                    @onclick="() => DeletePatient(patient.Id)">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                                
+                                            </button>
+                                        </AuthorizeView>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private bool isLoading;
+
+    private List<PatientDto> patients = new();
+    private List<PatientDto> filteredPatients = new();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+
+        await LoadPatients();
+    }
+    private async Task LoadPatients()
+    {
+        isLoading = true;
+
+        try
+        {
+            patients = await PatientService.GetAllAsync();
+            filteredPatients = patients;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+        StateHasChanged();
+    }
+
+    private async Task DeletePatient(int id)
+    {
+        await PatientService.Delete(id);
+        await LoadPatients();
+    }
+
+    private void SearchPatients(ChangeEventArgs e)
+    {
+        var search = e.Value?.ToString()?.ToLower() ?? "";
+
+        filteredPatients = patients
+            .Where(p =>
+                p.FullName.ToLower().Contains(search) ||
+                p.Id.ToString().Contains(search))
+            .ToList();
+    }
+}
+

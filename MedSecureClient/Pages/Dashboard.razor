@@ -1,0 +1,120 @@
+﻿@page "/dashboard"
+@layout Layout.MainLayout
+
+@using System.Security.Claims
+@using Domain.DTOs.Patient
+@using Domain.Interfaces
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IPatientService PatientService
+@inject AuthenticationStateProvider AuthStateProvider
+
+<div class="dashboard-container">
+
+    <div class="header-row">
+        <div class="title-section">
+            <h1>Dashboard</h1>
+            <p>
+                Welcome back, <strong>@userName</strong> (@userRole)
+            </p>
+        </div>
+
+        <span class="date-badge">
+            @DateTime.Now.ToString("dddd, MMMM dd, yyyy")
+        </span>
+    </div>
+
+    @if (isLoading)
+    {
+        <p>Loading dashboard data...</p>
+    }
+    else
+    {
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">Total Patients</span>
+                    <span class="stat-value">@totalPatients</span>
+                    <span class="stat-sub">Registered in system</span>
+                </div>
+                <div class="icon-box blue">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">Active Cases</span>
+                    <span class="stat-value">@activePatients</span>
+                    <span class="stat-sub">Currently under care</span>
+                </div>
+                <div class="icon-box green">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">System Status</span>
+                    <span class="stat-value">Secure</span>
+                    <span class="stat-sub">Audit logging active</span>
+                </div>
+                <div class="icon-box yellow">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private string userName = "User";
+    private string userRole = "Unknown";
+
+    private int totalPatients = 0;
+    private int activePatients = 0;
+
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUserInfo();
+        await LoadDashboardStats();
+    }
+
+    private async Task LoadUserInfo()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            userName = user.Identity.Name ?? "User";
+            userRole = user.FindFirst(ClaimTypes.Role)?.Value ?? "No role";
+        }
+    }
+
+    private async Task LoadDashboardStats()
+    {
+        try
+        {
+            isLoading = true;
+
+            var patients = await PatientService.GetAllAsync();
+
+            totalPatients = patients.Count;
+            activePatients = patients.Count(p => p.Status == "Active");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Dashboard Error: " + ex.Message);
+            totalPatients = 0;
+            activePatients = 0;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

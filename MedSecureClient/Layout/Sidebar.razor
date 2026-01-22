@@ -1,0 +1,147 @@
+﻿@using System.Security.Claims
+@using MedSecureClient.Security
+@using Microsoft.AspNetCore.Components.Authorization
+
+@inject AuthenticationStateProvider AuthStateProvider
+@* @inject AuthenticationStateProvider AuthState *@
+@inject NavigationManager Nav
+
+<div class="sidebar-wrapper">
+
+    <div class="logo-container">
+        <div class="brand">
+            <i class="fa-solid fa-heart-pulse"></i>
+            <span>MedSecure</span>
+        </div>
+        <div class="connection-status">
+            <i class="fa-solid fa-lock"></i>
+            Encrypted Connection
+        </div>
+    </div>
+
+    <AuthorizeView>
+        <Authorized>
+
+            <nav class="nav-links">
+
+                <div class="nav-item">
+                    <NavLink href="/dashboard">
+                        <i class="fa-solid fa-chart-line"></i>
+                        Dashboard
+                    </NavLink>
+                </div>
+
+                <div class="nav-item">
+                    <NavLink href="/patients">
+                        <i class="fa-solid fa-users"></i>
+                        Patients
+                    </NavLink>
+                </div>
+
+                @if (isAdmin)
+                {
+                    <div class="nav-item">
+                        <NavLink href="/audit">
+                            <i class="fa-solid fa-clipboard-list"></i>
+                            Audit Logs
+                        </NavLink>
+                    </div>
+                }
+
+            </nav>
+
+        </Authorized>
+    </AuthorizeView>
+
+    <div class="sidebar-footer">
+
+        <div class="user-profile">
+            <div class="avatar">@userInitial</div>
+            <div class="user-info">
+                <span class="name">@userName</span>
+                <span class="role">@userRole</span>
+            </div>
+        </div>
+
+        <button class="btn-signout" @onclick="Logout">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            Sign Out
+        </button>
+
+    </div>
+
+</div>
+
+
+@code {
+
+    private string userName = "User";
+    private string userRole = "";
+    private string userInitial = "U";
+
+    private bool isAdmin;
+    private bool isDoctor;
+    private bool isNurse;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            userName = user.Identity.Name ?? "User";
+            userInitial = userName.Substring(0, 1).ToUpper();
+
+            if (user.IsInRole("Admin"))
+            {
+                userRole = "Admin";
+                isAdmin = true;
+            }
+            else if (user.IsInRole("Doctor"))
+            {
+                userRole = "Doctor";
+                isDoctor = true;
+            }
+            else if (user.IsInRole("Nurse"))
+            {
+                userRole = "Nurse";
+                isNurse = true;
+            }
+        }
+    }
+
+    private async Task Logout()
+    {
+        if (AuthStateProvider is CustomAuthStateProvider custom)
+        {
+            await custom.NotifyUserLogout();
+        }
+
+        Nav.NavigateTo("/", true);
+    }
+}
+
+
+
+
+
+
+
+
+
+@* <nav class="sidebar-nav">
+    <NavLink class="nav-link" href="/dashboard">
+        Dashboard
+    </NavLink>
+
+    <NavLink class="nav-link" href="/patients">
+        Patients
+    </NavLink>
+
+    <AuthorizeView Roles="Admin">
+        <NavLink class="nav-link" href="/audit">
+            Audit Logs
+        </NavLink>
+    </AuthorizeView>
+</nav> *@
