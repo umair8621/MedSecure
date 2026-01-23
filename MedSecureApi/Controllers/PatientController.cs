@@ -41,8 +41,25 @@ namespace MedSecureApi.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Admin, Doctor")]
-        public IActionResult Create(PatientCreateDto dto)
+        public IActionResult Create([FromBody] PatientCreateDto dto)
         {
+            if (!ModelState.IsValid)
+            {
+                var errors = ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage)
+                    .ToList();
+
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Validation failed",
+                    errors
+                });
+            }
+
+            if (string.IsNullOrWhiteSpace(dto.FullName))
+                return BadRequest("Patient Name cannot be empty!");
             var patient = new Patient
             {
                 FullName = dto.FullName,
@@ -58,7 +75,12 @@ namespace MedSecureApi.Controllers
 
 
 
-            return Ok(patient);
+            return Ok(new
+            {
+                success = true,
+                message = "Patient Created Successfully",
+                data = patient
+            });
         }
 
 

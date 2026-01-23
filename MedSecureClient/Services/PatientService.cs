@@ -57,7 +57,12 @@ namespace MedSecure.Client.Services
             await AddAuthHeader();
 
             var response = await http.PostAsJsonAsync(BaseUrl, dto);
-            response.EnsureSuccessStatusCode();
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                throw new ApplicationException(errorContent);
+            }
+            //response.EnsureSuccessStatusCode();
         }
 
         public async Task<bool> Update(PatientUpdateDto dto)

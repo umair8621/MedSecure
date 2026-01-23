@@ -19,6 +19,22 @@ namespace MedSecureApi.Controllers
         [HttpPost("login")]
         public IActionResult Login(LoginRequestDto dto)
         {
+
+            if(!ModelState.IsValid)
+            {
+                var errors = ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage)
+                    .ToList();
+
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Validation Fails",
+                    errors
+                });
+            }
+
             try
             {
                 var result = auth.Login(dto);
@@ -26,7 +42,11 @@ namespace MedSecureApi.Controllers
             }
             catch (UnauthorizedAccessException ex)
             {
-                return Unauthorized(new { message = ex.Message });
+                return Unauthorized(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
             }
         }
     }

@@ -1,13 +1,12 @@
+using Blazored.Toast;
 using Domain.Interfaces;
 using MedSecure.BlazorUI.Services;
 using MedSecure.Client.Services;
 using MedSecureClient;
+using MedSecureClient.Security;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using MedSecure.BlazorUI.Services;
-using MedSecureClient.Security;
-using MedSecure.Client.Services;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -19,6 +18,7 @@ builder.Services.AddScoped<TokenService>();
 
 builder.Services.AddAuthorizationCore();
 
+builder.Services.AddBlazoredToast();
 
 
 // Register CustomAuthStateProvider as both the interface AND concrete type

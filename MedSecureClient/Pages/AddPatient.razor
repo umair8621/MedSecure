@@ -10,6 +10,8 @@
 
 <div class="modal-backdrop fade show"></div>
 
+
+
 <div class="modal d-block" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg rounded-4">
@@ -26,6 +28,15 @@
             </div>
 
             <EditForm Model="patient" OnValidSubmit="CreatePatient">
+                <DataAnnotationsValidator />
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger">
+                        @errorMessage
+                    </div>
+                }
+
                 <div class="modal-body p-4">
 
                     <div class="mb-4">
@@ -33,6 +44,7 @@
                         <InputText class="form-control custom-input"
                                    @bind-Value="patient.FullName"
                                    placeholder="John Doe" />
+                        <ValidationMessage For="@(() => patient.FullName)" class="text-danger small" />
                     </div>
 
                     <div class="row g-3 mb-4">
@@ -40,6 +52,7 @@
                             <label class="form-label fw-semibold">Date of Birth</label>
                             <InputDate class="form-control custom-input"
                                        @bind-Value="patient.DateOfBirth" />
+                            <ValidationMessage For="@(() => patient.DateOfBirth)" class="text-danger small" />
                         </div>
 
                         <div class="col-md-6">
@@ -49,6 +62,7 @@
                                 <option value="">Select gender</option>
                                 <option>Male</option>
                                 <option>Female</option>
+                                <ValidationMessage For="@(() => patient.Gender)" class="text-danger small" />
                             </InputSelect>
                         </div>
                     </div>
@@ -58,7 +72,8 @@
                             <label class="form-label fw-semibold">Phone</label>
                             <InputText class="form-control custom-input"
                                        @bind-Value="patient.Phone"
-                                       placeholder="+1 (555) 000-0000" />
+                                       placeholder="+91 (03) 00-0000000" />
+                            <ValidationMessage For="@(() => patient.Phone)" class="text-danger small" />
                         </div>
 
                         <div class="col-md-6">
@@ -67,6 +82,7 @@
                                          @bind-Value="patient.Status">
                                 <option>Active</option>
                                 <option>Inactive</option>
+                                <ValidationMessage For="@(() => patient.Address)" class="text-danger small" />
                             </InputSelect>
                         </div>
                     </div>
@@ -116,7 +132,8 @@
 </div>
 
 @code {
-
+    string errorMessage = "";
+    bool isLoading = false;
     private bool isSaving = false;
 
     private PatientCreateDto patient = new()
@@ -125,14 +142,25 @@
     };
 
     private async Task CreatePatient()
+{
+    errorMessage = "";
+    isSaving = true;
+
+    try
     {
-        isSaving = true;
-
-         await PatientService.Create(patient);
-
-        isSaving = false;
+        await PatientService.Create(patient);
         Nav.NavigateTo("/patients", true);
     }
+    catch (Exception ex)
+    {
+        errorMessage = ex.Message;
+    }
+    finally
+    {
+        isSaving = false;
+    }
+}
+
 
     private void Close()
     {
