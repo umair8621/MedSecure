@@ -1,4 +1,6 @@
 using Domain.Interfaces;
+using MedSecure.BlazorUI.Services;
+using MedSecure.Client.Services;
 using MedSecureClient;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
