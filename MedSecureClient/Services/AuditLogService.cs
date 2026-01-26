@@ -16,13 +16,13 @@ public class AuditLogService
 
     public async Task<List<AuditLogDto>> GetLogsAsync()
     {
-        // Token uthayen
+        // Token uthaya
         var token = await _tokenService.GetTokenAsync();
 
-        // Request banayen
+        // Request banai
         var request = new HttpRequestMessage(HttpMethod.Get, "api/AuditLog");
 
-        // Token header mein lagayen (Jaise aap baaki jagah kar rahay hain)
+        // Token header mein lagaya 
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
         var response = await _http.SendAsync(request);
