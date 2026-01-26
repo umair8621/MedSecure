@@ -25,7 +25,7 @@ namespace MedSecure.BlazorUI.Services
             return await js.InvokeAsync<string>("localStorage.getItem", TokenKey);
         }
 
-        // Logout ke waqt token delete karne ke liye
+        // Logout ke waqt token delete karne ke liye    
         public async Task RemoveTokenAsync()
         {
             await js.InvokeVoidAsync("localStorage.removeItem", TokenKey);

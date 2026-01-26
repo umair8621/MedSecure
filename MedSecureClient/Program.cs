@@ -20,6 +20,8 @@ builder.Services.AddAuthorizationCore();
 
 builder.Services.AddBlazoredToast();
 
+builder.Services.AddScoped<AuditLogService>();
+
 
 // Register CustomAuthStateProvider as both the interface AND concrete type
 // This allows injection via either AuthenticationStateProvider or CustomAuthStateProvider

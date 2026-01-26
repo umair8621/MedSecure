@@ -1,7 +1,9 @@
 using Domain.Interfaces;
 using MedSecure.Api.Services;
 using MedSecureApi.Data;
+using MedSecureApi.Middleware;
 using MedSecureApi.Security;
+using MedSecureApi.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -15,6 +17,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
@@ -90,6 +93,8 @@ app.UseCors("DevTunnelPolicy");
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseMiddleware<AuditLoggingMiddleware>();
 
 app.MapControllers();
 

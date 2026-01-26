@@ -13,7 +13,8 @@ namespace MedSecureApi.Data
         
         public DbSet<User> Users => Set<User>();
         public DbSet<Patient> Patients => Set<Patient>();
+        public DbSet<AuditLog> AuditLogs { get; set; }
 
-        
+
     }
 }
